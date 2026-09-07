@@ -4,11 +4,13 @@ import Nav from '../../components/Nav'
 import Footer from '../../components/Footer'
 import CriativosGallery from './CriativosGallery'
 import {
-  campaignsByCategory,
-  categoryMeta,
   categoryOrder,
+  getLocalizedCategoryMeta,
+  getLocalizedCampaignsByCategory,
   type CriativoCategory,
 } from '../../data/criativos'
+import { useLang } from '../../contexts/lang'
+import { strings } from '../../i18n/strings'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -24,48 +26,63 @@ function isCriativoCategory(v: string | undefined): v is CriativoCategory {
 
 export default function CriativosCategory() {
   const { category } = useParams<{ category: string }>()
+  const { lang, t, localizePath } = useLang()
 
   if (!isCriativoCategory(category)) {
-    return <Navigate to="/projeto/pecas-graficas" replace />
+    return <Navigate to={localizePath('/projeto/pecas-graficas')} replace />
   }
 
-  const meta = categoryMeta[category]
-  const campaigns = campaignsByCategory[category]
+  const localizedMeta = getLocalizedCategoryMeta(lang)
+  const localizedCampaigns = getLocalizedCampaignsByCategory(lang)
+  const meta = localizedMeta[category]
+  const campaigns = localizedCampaigns[category]
   const empty = campaigns.length === 0
   const currentIdx = categoryOrder.indexOf(category)
   const nextCategory = categoryOrder[(currentIdx + 1) % categoryOrder.length]
-  const nextMeta = categoryMeta[nextCategory]
+  const nextMeta = localizedMeta[nextCategory]
+
+  const homeLabel = lang === 'en' ? 'HOME' : 'HOME'
+  const creativesLabel = lang === 'en' ? 'CREATIVE WORK' : 'CRIATIVOS'
+  const nextFormatLabel = lang === 'en' ? 'NEXT FORMAT' : 'PRÓXIMO FORMATO'
+  const nextFormatArrow = lang === 'en' ? 'NEXT FORMAT →' : 'PRÓXIMO FORMATO →'
+  const formatLabel = lang === 'en' ? 'FORMAT' : 'FORMATO'
+  const inCurationLabel = lang === 'en' ? 'IN CURATION' : 'EM CURADORIA'
+  const emptyTitle = lang === 'en'
+    ? `${meta.name} gallery under construction.`
+    : `Galeria de ${meta.name.toLowerCase()} em construção.`
+  const emptyText = lang === 'en'
+    ? "I'm curating the best pieces to build this gallery. In the meantime, the Instagram feed has loose posts from what's happening."
+    : 'Estou selecionando os melhores trabalhos pra montar essa galeria. Enquanto isso, o feed do Instagram tem peças soltas do que está rolando.'
+  const otherFormatsLabel = lang === 'en' ? 'Other formats' : 'Outros formatos'
 
   return (
     <div className="relative min-h-screen bg-ink text-cream grain">
       <Nav />
       <main className="pt-24">
-        {/* Breadcrumb */}
         <div className="mx-auto max-w-[1600px] px-6 md:px-20 py-6 md:py-10 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 font-label text-[0.7rem] md:text-xs flex-wrap">
-            <Link to="/" className="text-white-dim hover:text-lime transition-colors">
-              HOME
+            <Link to={localizePath('/')} className="text-white-dim hover:text-lime transition-colors">
+              {homeLabel}
             </Link>
             <span className="text-white-mute">/</span>
             <Link
-              to="/projeto/pecas-graficas"
+              to={localizePath('/projeto/pecas-graficas')}
               className="text-white-dim hover:text-lime transition-colors"
             >
-              CRIATIVOS
+              {creativesLabel}
             </Link>
             <span className="text-white-mute">/</span>
             <span className={accentText[meta.accent]}>{meta.name.toUpperCase()}</span>
           </div>
           <Link
-            to={`/projeto/pecas-graficas/${nextCategory}`}
+            to={localizePath(`/projeto/pecas-graficas/${nextCategory}`)}
             className="font-label text-[0.7rem] md:text-xs text-white-dim hover:text-lime transition-colors inline-flex items-center gap-2"
           >
-            <span className="hidden sm:inline">PRÓXIMO FORMATO</span>
+            <span className="hidden sm:inline">{nextFormatLabel}</span>
             {nextMeta.name.toUpperCase()} →
           </Link>
         </div>
 
-        {/* Category hero */}
         <section className="relative border-y border-white/10 py-16 md:py-24 overflow-hidden">
           <div className="absolute inset-0 grid-lines opacity-40 pointer-events-none" />
           <div className="relative mx-auto max-w-[1600px] px-6 md:px-20">
@@ -75,7 +92,7 @@ export default function CriativosCategory() {
               transition={{ duration: 0.7, ease }}
               className={`font-label mb-6 ${accentText[meta.accent]}`}
             >
-              FORMATO · 0{currentIdx + 1} / 0{categoryOrder.length}
+              {formatLabel} · 0{currentIdx + 1} / 0{categoryOrder.length}
             </motion.p>
 
             <motion.h1
@@ -99,22 +116,21 @@ export default function CriativosCategory() {
           </div>
         </section>
 
-        {/* Content */}
         <section className="relative py-16 md:py-24 bg-ink">
           <div className="mx-auto max-w-[1600px] px-6 md:px-20">
             {empty ? (
               <div className="border border-white/15 bg-neutral/30 p-12 md:p-24 text-center relative overflow-hidden">
                 <div className="absolute inset-0 dot-grid opacity-30" />
                 <div className="relative max-w-2xl mx-auto">
-                  <p className="font-label text-white-mute mb-6">EM CURADORIA</p>
+                  <p className="font-label text-white-mute mb-6">{inCurationLabel}</p>
                   <h3
                     className="font-display text-white mb-8 leading-tight italic"
                     style={{ fontSize: 'clamp(2rem, 5vw, 4rem)' }}
                   >
-                    Galeria de {meta.name.toLowerCase()} em construção.
+                    {emptyTitle}
                   </h3>
                   <p className="text-white-dim mb-10 text-base md:text-lg leading-relaxed">
-                    Estou selecionando os melhores trabalhos pra montar essa galeria. Enquanto isso, o feed do Instagram tem peças soltas do que está rolando.
+                    {emptyText}
                   </p>
                   <div className="flex flex-wrap items-center justify-center gap-4">
                     <a
@@ -123,10 +139,10 @@ export default function CriativosCategory() {
                       rel="noopener noreferrer"
                       className="btn-lime"
                     >
-                      Ver no Instagram ↗
+                      {t(strings.common.seeOnInstagram)}
                     </a>
-                    <Link to="/projeto/pecas-graficas" className="btn-ghost">
-                      Outros formatos
+                    <Link to={localizePath('/projeto/pecas-graficas')} className="btn-ghost">
+                      {otherFormatsLabel}
                     </Link>
                   </div>
                 </div>
@@ -137,14 +153,13 @@ export default function CriativosCategory() {
           </div>
         </section>
 
-        {/* Next category CTA */}
         <section className="relative border-t border-white/15">
           <Link
-            to={`/projeto/pecas-graficas/${nextCategory}`}
+            to={localizePath(`/projeto/pecas-graficas/${nextCategory}`)}
             className="block group relative py-20 md:py-32 overflow-hidden transition-colors duration-500 bg-ink hover:bg-neutral/40"
           >
             <div className="relative mx-auto max-w-[1600px] px-6 md:px-20 text-center">
-              <p className="font-label text-white-mute mb-6">PRÓXIMO FORMATO →</p>
+              <p className="font-label text-white-mute mb-6">{nextFormatArrow}</p>
               <h3
                 className={`font-display italic text-white group-hover:${accentText[nextMeta.accent].replace('text-', 'text-')} leading-[0.9] transition-colors`}
                 style={{ fontSize: 'clamp(2.5rem, 9vw, 9rem)' }}

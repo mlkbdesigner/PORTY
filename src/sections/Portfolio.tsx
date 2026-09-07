@@ -1,10 +1,23 @@
 import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
-import { projects, accentBgColor, isDarkAccent, type Project } from '../data/projects'
+import { getLocalizedProjects, accentBgColor, isDarkAccent, type LocalizedProject } from '../data/projects'
+import { useLang } from '../contexts/lang'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
-function ProjectCover({ p, index }: { p: Project; index: number }) {
+function ProjectCover({
+  p,
+  index,
+  total,
+  labels,
+  localizePath,
+}: {
+  p: LocalizedProject
+  index: number
+  total: number
+  labels: { project: string; about: string; role: string; deliverables: string; viewProject: string }
+  localizePath: (path: string) => string
+}) {
   const bgColor = accentBgColor[p.accent]
   const dark = isDarkAccent(p.accent)
   const textColor = dark ? 'text-white' : 'text-ink'
@@ -18,7 +31,6 @@ function ProjectCover({ p, index }: { p: Project; index: number }) {
       style={{ zIndex: 10 + index }}
     >
       <div className="relative w-full h-full flex flex-col">
-        {/* ========= FOLDER TAB ========= */}
         <div className="relative h-14 shrink-0 pointer-events-none">
           <div
             className="absolute bottom-0 flex items-center justify-center px-4 md:px-8 h-full min-w-[120px] md:min-w-[220px] max-w-[calc(100%-1rem)]"
@@ -36,12 +48,10 @@ function ProjectCover({ p, index }: { p: Project; index: number }) {
           </div>
         </div>
 
-        {/* ========= FOLDER BODY ========= */}
         <div
           className="relative flex-1 overflow-hidden rounded-tr-[1.5rem] rounded-tl-none"
           style={{ backgroundColor: bgColor }}
         >
-          {/* Grid bg */}
           <div
             className="absolute inset-0 opacity-[0.10] pointer-events-none"
             style={{
@@ -50,25 +60,22 @@ function ProjectCover({ p, index }: { p: Project; index: number }) {
             }}
           />
 
-          {/* Top tag row */}
           <div className={`relative z-10 flex items-center justify-between px-6 md:px-16 py-5 md:py-6 border-b ${borderColor}`}>
             <div className={`font-label flex items-center gap-3 md:gap-4 ${textColor}`}>
               <span className="w-8 h-px bg-current" />
-              <span>PROJETO · 0{p.id} / 0{projects.length}</span>
+              <span>{labels.project} · 0{p.id} / 0{total}</span>
               <span className={`${subColor} hidden md:inline`}>/</span>
               <span className={`${subColor} hidden md:inline`}>{p.year}</span>
             </div>
             <div className={`font-label ${textColor}`}>{p.category.toUpperCase()}</div>
           </div>
 
-          {/* Main content */}
           <div className="relative z-10 flex-1 flex flex-col justify-between px-6 md:px-16 py-8 md:py-12 h-[calc(100%-68px)]">
-            {/* Giant title */}
             <div className="flex-1 flex items-center">
               <Link
-                to={`/projeto/${p.slug}`}
+                to={localizePath(`/projeto/${p.slug}`)}
                 className="group/title inline-block hover:opacity-80 transition-opacity duration-300"
-                aria-label={`Ver projeto ${p.title}`}
+                aria-label={`${labels.viewProject} ${p.title}`}
               >
                 <h3
                   className={`font-display ${textColor} leading-[0.85] tracking-tight`}
@@ -81,10 +88,9 @@ function ProjectCover({ p, index }: { p: Project; index: number }) {
               </Link>
             </div>
 
-            {/* Bottom meta row */}
             <div className="grid md:grid-cols-12 gap-5 md:gap-10 items-end mt-6">
               <div className="md:col-span-5">
-                <p className={`font-label mb-2 ${subColor}`}>SOBRE O PROJETO</p>
+                <p className={`font-label mb-2 ${subColor}`}>{labels.about}</p>
                 <p className={`text-sm md:text-base leading-relaxed text-pretty ${textColor}`}>
                   {p.description}
                 </p>
@@ -92,11 +98,11 @@ function ProjectCover({ p, index }: { p: Project; index: number }) {
 
               <div className="md:col-span-4 grid grid-cols-2 gap-4 md:gap-6">
                 <div>
-                  <p className={`font-label mb-2 ${subColor}`}>FUNÇÃO</p>
+                  <p className={`font-label mb-2 ${subColor}`}>{labels.role}</p>
                   <p className={`text-xs md:text-sm ${textColor}`}>{p.role}</p>
                 </div>
                 <div>
-                  <p className={`font-label mb-2 ${subColor}`}>ENTREGÁVEIS</p>
+                  <p className={`font-label mb-2 ${subColor}`}>{labels.deliverables}</p>
                   <ul className={`text-xs md:text-sm space-y-1 ${textColor}`}>
                     {p.deliverables.map((d) => (
                       <li key={d}>→ {d}</li>
@@ -117,10 +123,10 @@ function ProjectCover({ p, index }: { p: Project; index: number }) {
                   ))}
                 </div>
                 <Link
-                  to={`/projeto/${p.slug}`}
+                  to={localizePath(`/projeto/${p.slug}`)}
                   className={`group inline-flex items-center gap-3 px-5 py-3 border-2 ${borderColor} ${textColor} hover:bg-ink hover:text-white hover:border-ink transition-all duration-500`}
                 >
-                  <span className="font-label">VER PROJETO</span>
+                  <span className="font-label">{labels.viewProject}</span>
                   <span className="group-hover:rotate-[-45deg] transition-transform duration-500">→</span>
                 </Link>
               </div>
@@ -133,9 +139,24 @@ function ProjectCover({ p, index }: { p: Project; index: number }) {
 }
 
 export default function Portfolio() {
+  const { lang, localizePath } = useLang()
+  const projects = getLocalizedProjects(lang)
+
+  const labels = {
+    project: lang === 'en' ? 'PROJECT' : 'PROJETO',
+    about: lang === 'en' ? 'ABOUT THE PROJECT' : 'SOBRE O PROJETO',
+    role: lang === 'en' ? 'ROLE' : 'FUNÇÃO',
+    deliverables: lang === 'en' ? 'DELIVERABLES' : 'ENTREGÁVEIS',
+    viewProject: lang === 'en' ? 'VIEW PROJECT' : 'VER PROJETO',
+  }
+
+  const eyebrowText = lang === 'en' ? 'PORTFOLIO' : 'PORTFÓLIO'
+  const titleTop = lang === 'en' ? 'My' : 'Meus'
+  const titleBottom = lang === 'en' ? 'Works' : 'Trabalhos'
+  const scrollHint = lang === 'en' ? 'SCROLL ↓' : 'SCROLL ↓'
+
   return (
     <section id="portfolio" className="relative border-t border-white/15 bg-ink">
-      {/* Intro sticky — stays behind folders as they stack */}
       <div className="relative">
         <div className="sticky top-0 h-screen w-full bg-ink overflow-hidden grid place-content-center z-0">
           <div
@@ -159,7 +180,7 @@ export default function Portfolio() {
             >
               <span className="w-8 h-px bg-lime" />
               <span className="text-lime">[ 03 ]</span>
-              <span>PORTFÓLIO</span>
+              <span>{eyebrowText}</span>
               <span className="w-8 h-px bg-lime" />
             </motion.div>
 
@@ -177,7 +198,7 @@ export default function Portfolio() {
                 transition={{ duration: 1.1, ease, delay: 0.15 }}
                 className="block"
               >
-                Meus
+                {titleTop}
               </motion.div>
               <motion.div
                 initial={{ opacity: 0, y: 60 }}
@@ -186,7 +207,7 @@ export default function Portfolio() {
                 transition={{ duration: 1.1, ease, delay: 0.35 }}
                 className="block text-white -mt-[0.18em]"
               >
-                Trabalhos
+                {titleBottom}
               </motion.div>
             </h1>
 
@@ -197,7 +218,7 @@ export default function Portfolio() {
               transition={{ duration: 1, delay: 1 }}
               className="mt-16 flex flex-col items-center gap-3 font-label text-white-mute"
             >
-              <span>SCROLL ↓</span>
+              <span>{scrollHint}</span>
               <motion.div
                 animate={{ y: [0, 8, 0] }}
                 transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
@@ -208,12 +229,17 @@ export default function Portfolio() {
         </div>
       </div>
 
-      {/* Folder stack */}
       {projects.map((p, i) => (
-        <ProjectCover key={p.id} p={p} index={i} />
+        <ProjectCover
+          key={p.id}
+          p={p}
+          index={i}
+          total={projects.length}
+          labels={labels}
+          localizePath={localizePath}
+        />
       ))}
 
-      {/* Buffer so last folder can be fully read before next section */}
       <div className="relative h-[20vh] bg-ink" />
     </section>
   )

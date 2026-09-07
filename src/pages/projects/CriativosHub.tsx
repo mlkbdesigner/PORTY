@@ -2,8 +2,19 @@ import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import Nav from '../../components/Nav'
 import Footer from '../../components/Footer'
-import { campaignsByCategory, categoryMeta, categoryOrder } from '../../data/criativos'
-import { getProjectBySlug, projects, accentBgColor, isDarkAccent } from '../../data/projects'
+import {
+  categoryOrder,
+  getLocalizedCategoryMeta,
+  getLocalizedCampaignsByCategory,
+} from '../../data/criativos'
+import {
+  getLocalizedProjectBySlug,
+  getLocalizedProjects,
+  accentBgColor,
+  isDarkAccent,
+} from '../../data/projects'
+import { useLang } from '../../contexts/lang'
+import { strings } from '../../i18n/strings'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -20,7 +31,9 @@ const accentBorder = {
 } as const
 
 export default function CriativosHub() {
-  const project = getProjectBySlug('pecas-graficas')
+  const { lang, t, localizePath } = useLang()
+  const project = getLocalizedProjectBySlug('pecas-graficas', lang)
+  const projects = getLocalizedProjects(lang)
 
   if (!project) return null
 
@@ -32,29 +45,40 @@ export default function CriativosHub() {
   const currentIndex = projects.findIndex((p) => p.slug === project.slug)
   const next = projects[(currentIndex + 1) % projects.length]
 
+  const categoryMetaLocalized = getLocalizedCategoryMeta(lang)
+  const campaignsByCategoryLocalized = getLocalizedCampaignsByCategory(lang)
+
+  const exploreByFormatLabel = lang === 'en' ? 'EXPLORE BY FORMAT' : 'EXPLORE POR FORMATO'
+  const threeFrontsTitle = lang === 'en' ? 'Three creative fronts.' : 'Três frentes de criativo.'
+  const inCurationLabel = lang === 'en' ? 'IN CURATION' : 'EM CURADORIA'
+  const campaignsLabel = (n: number) => {
+    if (lang === 'en') return `${n} ${n === 1 ? 'CAMPAIGN' : 'CAMPAIGNS'}`
+    return `${n} ${n === 1 ? 'CAMPANHA' : 'CAMPANHAS'}`
+  }
+  const comingSoonLabel = lang === 'en' ? 'COMING SOON' : 'EM BREVE'
+  const seeGalleryLabel = lang === 'en' ? 'VIEW GALLERY' : 'VER GALERIA'
+
   return (
     <div className="relative min-h-screen bg-ink text-cream grain">
       <Nav />
       <main className="pt-24">
-        {/* Breadcrumb */}
         <div className="mx-auto max-w-[1600px] px-6 md:px-20 py-6 md:py-10 flex flex-wrap items-center justify-between gap-3">
           <Link
-            to="/#portfolio"
+            to={localizePath('/#portfolio')}
             className="font-label text-[0.7rem] md:text-xs text-white-dim hover:text-lime transition-colors inline-flex items-center gap-2"
           >
-            ← VOLTAR
-            <span className="hidden sm:inline">AO PORTFÓLIO</span>
+            {t(strings.common.back)}
+            <span className="hidden sm:inline">{t(strings.common.backToPortfolio)}</span>
           </Link>
           <Link
-            to={`/projeto/${next.slug}`}
+            to={localizePath(`/projeto/${next.slug}`)}
             className="font-label text-[0.7rem] md:text-xs text-white-dim hover:text-lime transition-colors inline-flex items-center gap-2"
           >
-            <span className="hidden sm:inline">IR AO</span>
-            PRÓXIMO PROJETO →
+            <span className="hidden sm:inline">{t(strings.common.goTo)}</span>
+            {t(strings.common.nextProjectArrow)}
           </Link>
         </div>
 
-        {/* Hero block */}
         <section className="relative border-y border-white/10" style={{ backgroundColor: bgColor }}>
           <div
             className="absolute inset-0 opacity-[0.10] pointer-events-none"
@@ -71,7 +95,7 @@ export default function CriativosHub() {
               className={`flex items-center gap-3 mb-10 font-label ${subColor}`}
             >
               <span className={`w-8 h-px ${dark ? 'bg-white' : 'bg-ink'}`} />
-              <span className={textColor}>PROJETO · 0{project.id} / 0{projects.length}</span>
+              <span className={textColor}>{t(strings.project.projectLabel)} · 0{project.id} / 0{projects.length}</span>
               <span>/</span>
               <span>{project.year}</span>
               <span>/</span>
@@ -99,25 +123,24 @@ export default function CriativosHub() {
           </div>
         </section>
 
-        {/* Categories grid */}
         <section className="relative py-20 md:py-28 border-b border-white/10">
           <div className="mx-auto max-w-[1600px] px-6 md:px-20">
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-14">
               <div>
-                <p className="font-label text-white-mute mb-4">EXPLORE POR FORMATO</p>
+                <p className="font-label text-white-mute mb-4">{exploreByFormatLabel}</p>
                 <h2
                   className="font-display text-white leading-[0.9] italic"
                   style={{ fontSize: 'clamp(2.25rem, 5vw, 4.25rem)' }}
                 >
-                  Três frentes de criativo.
+                  {threeFrontsTitle}
                 </h2>
               </div>
             </div>
 
             <div className="grid md:grid-cols-3 gap-4 md:gap-6">
               {categoryOrder.map((key, i) => {
-                const meta = categoryMeta[key]
-                const count = campaignsByCategory[key].length
+                const meta = categoryMetaLocalized[key]
+                const count = campaignsByCategoryLocalized[key].length
                 const empty = count === 0
                 return (
                   <motion.div
@@ -128,7 +151,7 @@ export default function CriativosHub() {
                     transition={{ duration: 0.7, delay: i * 0.1, ease }}
                   >
                     <Link
-                      to={`/projeto/pecas-graficas/${meta.slug}`}
+                      to={localizePath(`/projeto/pecas-graficas/${meta.slug}`)}
                       className={`group relative flex flex-col h-full border border-white/15 bg-neutral/20 hover:bg-neutral/40 transition-all duration-500 ${accentBorder[meta.accent]} overflow-hidden`}
                     >
                       {meta.previewImage ? (
@@ -151,7 +174,7 @@ export default function CriativosHub() {
                             >
                               {meta.name.split(' ')[0]}
                             </p>
-                            <p className="mt-3 font-label text-white-mute">EM CURADORIA</p>
+                            <p className="mt-3 font-label text-white-mute">{inCurationLabel}</p>
                           </div>
                         </div>
                       )}
@@ -162,7 +185,7 @@ export default function CriativosHub() {
                           <span
                             className={`font-label text-[0.65rem] px-2 py-1 border ${empty ? 'border-white/20 text-white-mute' : 'border-lime text-lime'}`}
                           >
-                            {empty ? 'EM CURADORIA' : `${count} CAMPANHA${count > 1 ? 'S' : ''}`}
+                            {empty ? inCurationLabel : campaignsLabel(count)}
                           </span>
                         </div>
                         <h3 className={`font-display text-3xl md:text-4xl ${accentText[meta.accent]} group-hover:italic transition-all duration-500 mb-2`}>
@@ -173,7 +196,7 @@ export default function CriativosHub() {
 
                         <div className="mt-6 flex items-center justify-between">
                           <span className="font-label text-white-dim group-hover:text-lime transition-colors">
-                            {empty ? 'EM BREVE' : 'VER GALERIA'}
+                            {empty ? comingSoonLabel : seeGalleryLabel}
                           </span>
                           <span className={`w-10 h-10 border border-white/20 flex items-center justify-center ${accentBorder[meta.accent]} group-hover:rotate-[-45deg] transition-all duration-500`}>
                             →
@@ -188,10 +211,9 @@ export default function CriativosHub() {
           </div>
         </section>
 
-        {/* Next project */}
         <section className="relative border-t border-white/15">
           <Link
-            to={`/projeto/${next.slug}`}
+            to={localizePath(`/projeto/${next.slug}`)}
             className="block group relative py-24 md:py-40 overflow-hidden transition-colors duration-500"
             style={{ backgroundColor: '#0A0A0A' }}
           >
@@ -201,7 +223,7 @@ export default function CriativosHub() {
             />
             <div className="relative mx-auto max-w-[1600px] px-6 md:px-20 text-center">
               <p className="font-label text-white-mute group-hover:text-ink/60 transition-colors mb-6">
-                PRÓXIMO PROJETO →
+                {t(strings.common.nextProjectArrow)}
               </p>
               <h3
                 className="font-display italic text-white group-hover:text-ink transition-colors leading-[0.85]"

@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { useLang } from '../contexts/lang'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -12,10 +13,15 @@ const tools = [
 ]
 
 export default function Arsenal() {
+  const { lang } = useLang()
+  const titleTop = lang === 'en' ? 'My' : 'Meu'
+  const titleBottom = 'Arsenal'
+  const ariaLabel = lang === 'en' ? 'Tools I use' : 'Ferramentas que uso'
+
   return (
     <section
       id="arsenal"
-      aria-label="Ferramentas que uso"
+      aria-label={ariaLabel}
       className="relative bg-lime border-t-2 border-b-2 border-ink py-24 md:py-32 overflow-hidden"
     >
       {/* Subtle dark grid */}
@@ -42,8 +48,8 @@ export default function Arsenal() {
               letterSpacing: '0.025em',
             }}
           >
-            <span className="block text-ink">Meu</span>
-            <span className="block text-pink -mt-[0.18em]">Arsenal</span>
+            <span className="block text-ink">{titleTop}</span>
+            <span className="block text-pink -mt-[0.18em]">{titleBottom}</span>
           </motion.h2>
 
           <div className="grid grid-cols-2 gap-3">
@@ -80,8 +86,8 @@ export default function Arsenal() {
                 letterSpacing: '0.025em',
               }}
             >
-              <span className="block text-ink">Meu</span>
-              <span className="block text-pink -mt-[0.18em]">Arsenal</span>
+              <span className="block text-ink">{titleTop}</span>
+              <span className="block text-pink -mt-[0.18em]">{titleBottom}</span>
             </motion.h2>
 
             {/* Floating tags */}

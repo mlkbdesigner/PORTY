@@ -1,10 +1,11 @@
+import type { Lang, Localized } from '../contexts/lang'
+
 export type CriativoCategory = 'anuncios' | 'feed' | 'email-marketing'
 
 export type SlideFormat = 'square' | 'portrait'
 
 export interface CriativoRow {
-  /** Rótulo opcional acima do slider (ex.: "Feed", "Stories"). */
-  label?: string
+  label?: Localized<string>
   format: SlideFormat
   pieces: string[]
 }
@@ -12,14 +13,39 @@ export interface CriativoRow {
 export interface CriativoCampaign {
   id: string
   client: string
-  title: string
+  title: Localized<string>
   year: string
-  description?: string
+  description?: Localized<string>
   master?: string
   rows: CriativoRow[]
 }
 
 export interface CategoryMeta {
+  slug: CriativoCategory
+  name: Localized<string>
+  tagline: Localized<string>
+  description: Localized<string>
+  accent: 'lime' | 'pink' | 'white'
+  previewImage?: string
+}
+
+export interface LocalizedCriativoRow {
+  label?: string
+  format: SlideFormat
+  pieces: string[]
+}
+
+export interface LocalizedCriativoCampaign {
+  id: string
+  client: string
+  title: string
+  year: string
+  description?: string
+  master?: string
+  rows: LocalizedCriativoRow[]
+}
+
+export interface LocalizedCategoryMeta {
   slug: CriativoCategory
   name: string
   tagline: string
@@ -33,28 +59,43 @@ export const categoryOrder: CriativoCategory[] = ['feed', 'anuncios', 'email-mar
 export const categoryMeta: Record<CriativoCategory, CategoryMeta> = {
   anuncios: {
     slug: 'anuncios',
-    name: 'Anúncios',
-    tagline: 'Criativo performático para mídia paga',
-    description:
-      'Campanhas de tráfego pago — direção criativa, copy e desdobramentos pra Meta Ads, TikTok Ads e demais plataformas.',
+    name: { pt: 'Anúncios', en: 'Ads' },
+    tagline: {
+      pt: 'Criativo performático para mídia paga',
+      en: 'Performance creative for paid media',
+    },
+    description: {
+      pt: 'Campanhas de tráfego pago — direção criativa, copy e desdobramentos pra Meta Ads, TikTok Ads e demais plataformas.',
+      en: 'Paid traffic campaigns — creative direction, copy, and variants for Meta Ads, TikTok Ads, and other platforms.',
+    },
     accent: 'lime',
     previewImage: '/criativos/ads/ada-nutraceuticos-dia-das-maes/master.png',
   },
   feed: {
     slug: 'feed',
-    name: 'Criativos para Feed',
-    tagline: 'Conteúdo orgânico e identidade no feed',
-    description:
-      'Peças contínuas pra social media — posts, carrosséis e identidade visual aplicada no feed das marcas.',
+    name: { pt: 'Criativos para Feed', en: 'Feed Creatives' },
+    tagline: {
+      pt: 'Conteúdo orgânico e identidade no feed',
+      en: 'Organic content and brand identity in the feed',
+    },
+    description: {
+      pt: 'Peças contínuas pra social media — posts, carrosséis e identidade visual aplicada no feed das marcas.',
+      en: 'Ongoing social media assets — posts, carousels, and visual identity applied to brand feeds.',
+    },
     accent: 'pink',
     previewImage: '/criativos/feed/forsun/feed-01.png',
   },
   'email-marketing': {
     slug: 'email-marketing',
-    name: 'E-mail Marketing',
-    tagline: 'Templates e campanhas de nutrição',
-    description:
-      'Templates e disparos pra nutrição de base, lançamentos e relacionamento — design pensado pra inbox.',
+    name: { pt: 'E-mail Marketing', en: 'Email Marketing' },
+    tagline: {
+      pt: 'Templates e campanhas de nutrição',
+      en: 'Templates and nurture campaigns',
+    },
+    description: {
+      pt: 'Templates e disparos pra nutrição de base, lançamentos e relacionamento — design pensado pra inbox.',
+      en: 'Templates and sends for lead nurturing, launches, and relationship — design crafted for the inbox.',
+    },
     accent: 'white',
     previewImage: '/criativos/email-marketing/ada-nutraceuticos-regua-crm/01-boas-vindas-desconto.png',
   },
@@ -65,13 +106,15 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
     {
       id: 'francis-relancamento-classicos',
       client: 'Francis',
-      title: 'Re-lançamento dos Clássicos',
+      title: { pt: 'Re-lançamento dos Clássicos', en: 'Classics Relaunch' },
       year: '2026',
-      description:
-        'Direção criativa pro re-lançamento da linha de clássicos da Francis — sistema com 5 peças pro feed e 5 desdobramentos verticais pra stories, com tratamento visual dos produtos e hierarquia tipográfica destacando o retorno dos favoritos.',
+      description: {
+        pt: 'Direção criativa pro re-lançamento da linha de clássicos da Francis — sistema com 5 peças pro feed e 5 desdobramentos verticais pra stories, com tratamento visual dos produtos e hierarquia tipográfica destacando o retorno dos favoritos.',
+        en: 'Creative direction for the relaunch of Francis\' classics line — a system with 5 feed pieces and 5 vertical stories variants, with product visual treatment and typographic hierarchy highlighting the return of the favorites.',
+      },
       rows: [
         {
-          label: 'Feed',
+          label: { pt: 'Feed', en: 'Feed' },
           format: 'square',
           pieces: [
             '/criativos/ads/francis/feed-01.png',
@@ -82,7 +125,7 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
           ],
         },
         {
-          label: 'Stories',
+          label: { pt: 'Stories', en: 'Stories' },
           format: 'portrait',
           pieces: [
             '/criativos/ads/francis/story-01.png',
@@ -97,20 +140,22 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
     {
       id: 'voltys-eletrolitos',
       client: 'Voltys',
-      title: 'Campanha de Eletrólitos',
+      title: { pt: 'Campanha de Eletrólitos', en: 'Electrolytes Campaign' },
       year: '2026',
-      description:
-        'Direção criativa pra mídia paga da Voltys (eletrólitos) — posicionamento "zero excessos, tudo o que precisa". Sistema com 10 ads pro feed e 10 desdobramentos verticais pra stories, mantendo a paleta clean e a hierarquia tipográfica da marca.',
+      description: {
+        pt: 'Direção criativa pra mídia paga da Voltys (eletrólitos) — posicionamento "zero excessos, tudo o que precisa". Sistema com 10 ads pro feed e 10 desdobramentos verticais pra stories, mantendo a paleta clean e a hierarquia tipográfica da marca.',
+        en: 'Creative direction for Voltys (electrolytes) paid media — positioning "zero excess, everything you need". System with 10 feed ads and 10 vertical stories variants, keeping the brand\'s clean palette and typographic hierarchy.',
+      },
       rows: [
         {
-          label: 'Feed',
+          label: { pt: 'Feed', en: 'Feed' },
           format: 'square',
           pieces: Array.from({ length: 10 }, (_, i) =>
             `/criativos/ads/voltys/feed-${String(i + 1).padStart(2, '0')}.png`,
           ),
         },
         {
-          label: 'Stories',
+          label: { pt: 'Stories', en: 'Stories' },
           format: 'portrait',
           pieces: Array.from({ length: 10 }, (_, i) =>
             `/criativos/ads/voltys/story-${String(i + 1).padStart(2, '0')}.png`,
@@ -121,10 +166,12 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
     {
       id: 'ada-dia-das-maes',
       client: 'ADA Nutracêuticos',
-      title: 'Campanha do Dia das Mães',
+      title: { pt: 'Campanha do Dia das Mães', en: 'Mother\'s Day Campaign' },
       year: '2026',
-      description:
-        'Direção criativa pra campanha de Dia das Mães — 4 combos especiais com brinde, cada um pensado pra um perfil de consumidora. Layout mãe + desdobramentos individuais.',
+      description: {
+        pt: 'Direção criativa pra campanha de Dia das Mães — 4 combos especiais com brinde, cada um pensado pra um perfil de consumidora. Layout mãe + desdobramentos individuais.',
+        en: 'Creative direction for the Mother\'s Day campaign — 4 special combos with gifts, each designed for a customer profile. Master layout + individual variants.',
+      },
       master: '/criativos/ads/ada-nutraceuticos-dia-das-maes/master.png',
       rows: [
         {
@@ -143,13 +190,15 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
     {
       id: 'belle-acessories',
       client: 'Belle Acessórios',
-      title: 'Peças Avulsas',
+      title: { pt: 'Peças Avulsas', en: 'Standalone Pieces' },
       year: '2023',
-      description:
-        'Criativos avulsos pra Belle Acessórios — direção de imagem com foco em material natural (mármore, ouro, pérola) e copy editorial pra comunicar valor sem perder a leveza do feed.',
+      description: {
+        pt: 'Criativos avulsos pra Belle Acessórios — direção de imagem com foco em material natural (mármore, ouro, pérola) e copy editorial pra comunicar valor sem perder a leveza do feed.',
+        en: 'Standalone creatives for Belle Acessórios — image direction focused on natural materials (marble, gold, pearl) and editorial copy to communicate value without losing feed lightness.',
+      },
       rows: [
         {
-          label: 'Feed',
+          label: { pt: 'Feed', en: 'Feed' },
           format: 'square',
           pieces: [
             '/criativos/feed/belle-acessories/feed-01.png',
@@ -157,7 +206,7 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
           ],
         },
         {
-          label: 'Stories',
+          label: { pt: 'Stories', en: 'Stories' },
           format: 'portrait',
           pieces: [
             '/criativos/feed/belle-acessories/story-01.jpg',
@@ -169,20 +218,22 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
     {
       id: 'forsun-feed',
       client: 'Forsun',
-      title: 'Identidade no Feed',
+      title: { pt: 'Identidade no Feed', en: 'Feed Identity' },
       year: '2025',
-      description:
-        'Direção visual contínua pra Forsun no Instagram — posts e stories alinhados, do conceito ao desdobramento. Sistema replicável pra alimentar feed e stories com a mesma voz.',
+      description: {
+        pt: 'Direção visual contínua pra Forsun no Instagram — posts e stories alinhados, do conceito ao desdobramento. Sistema replicável pra alimentar feed e stories com a mesma voz.',
+        en: 'Ongoing visual direction for Forsun on Instagram — aligned posts and stories, from concept to variant. Replicable system to feed both feed and stories with the same voice.',
+      },
       rows: [
         {
-          label: 'Feed',
+          label: { pt: 'Feed', en: 'Feed' },
           format: 'square',
           pieces: Array.from({ length: 20 }, (_, i) =>
             `/criativos/feed/forsun/feed-${String(i + 1).padStart(2, '0')}.png`,
           ),
         },
         {
-          label: 'Stories',
+          label: { pt: 'Stories', en: 'Stories' },
           format: 'portrait',
           pieces: Array.from({ length: 20 }, (_, i) =>
             `/criativos/feed/forsun/story-${String(i + 1).padStart(2, '0')}.png`,
@@ -195,10 +246,12 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
     {
       id: 'qix-winback',
       client: 'QIX',
-      title: 'Régua de Winback',
+      title: { pt: 'Régua de Winback', en: 'Winback Flow' },
       year: '2026',
-      description:
-        'Fluxo de winback pra reativação de base — 3 disparos escalonados (4, 7 e 90 dias) com cupom progressivo, gatilhos de urgência e CTA de WhatsApp pra reabrir conversa antes do cliente esfriar.',
+      description: {
+        pt: 'Design de 3 disparos pro fluxo de winback da QIX — escalonados a 4, 7 e 90 dias, com cupom progressivo, gatilhos de urgência e CTA de WhatsApp. Foco no visual dos e-mails, alinhado à identidade da marca.',
+        en: 'Design of 3 emails for QIX\'s winback flow — spaced at 4, 7, and 90 days, with progressive coupons, urgency triggers, and a WhatsApp CTA. Focus on the emails\' visuals, aligned to the brand identity.',
+      },
       rows: [
         {
           format: 'portrait',
@@ -213,10 +266,12 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
     {
       id: 'ada-regua-crm',
       client: 'ADA Nutracêuticos',
-      title: 'Régua de E-mail Marketing',
+      title: { pt: 'Régua de E-mail Marketing', en: 'CRM Email Flow' },
       year: '2026',
-      description:
-        'Régua de CRM completa pra base — do boas-vindas com cashback até reativação por aniversário, indicação de amigo e atualização de plataforma. Templates pensados pra inbox e jornada do consumidor.',
+      description: {
+        pt: 'Design de 6 templates pra régua de CRM da ADA — do boas-vindas com cashback até reativação por aniversário, indicação de amigo e atualização de plataforma. Foco no visual dos e-mails, pensado pra inbox.',
+        en: 'Design of 6 templates for ADA\'s CRM flow — from cashback welcome to birthday reactivation, friend referral, and platform update. Focus on email visuals, crafted for the inbox.',
+      },
       rows: [
         {
           format: 'portrait',
@@ -232,4 +287,49 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
       ],
     },
   ],
+}
+
+export function resolveCategoryMeta(meta: CategoryMeta, lang: Lang): LocalizedCategoryMeta {
+  return {
+    slug: meta.slug,
+    name: meta.name[lang],
+    tagline: meta.tagline[lang],
+    description: meta.description[lang],
+    accent: meta.accent,
+    previewImage: meta.previewImage,
+  }
+}
+
+export function resolveCampaign(c: CriativoCampaign, lang: Lang): LocalizedCriativoCampaign {
+  return {
+    id: c.id,
+    client: c.client,
+    title: c.title[lang],
+    year: c.year,
+    description: c.description?.[lang],
+    master: c.master,
+    rows: c.rows.map((r) => ({
+      label: r.label?.[lang],
+      format: r.format,
+      pieces: r.pieces,
+    })),
+  }
+}
+
+export function getLocalizedCategoryMeta(lang: Lang): Record<CriativoCategory, LocalizedCategoryMeta> {
+  return Object.fromEntries(
+    (Object.keys(categoryMeta) as CriativoCategory[]).map((key) => [
+      key,
+      resolveCategoryMeta(categoryMeta[key], lang),
+    ]),
+  ) as Record<CriativoCategory, LocalizedCategoryMeta>
+}
+
+export function getLocalizedCampaignsByCategory(lang: Lang): Record<CriativoCategory, LocalizedCriativoCampaign[]> {
+  return Object.fromEntries(
+    (Object.keys(campaignsByCategory) as CriativoCategory[]).map((key) => [
+      key,
+      campaignsByCategory[key].map((c) => resolveCampaign(c, lang)),
+    ]),
+  ) as Record<CriativoCategory, LocalizedCriativoCampaign[]>
 }

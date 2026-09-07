@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useState } from 'react'
+import { useLang } from '../contexts/lang'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -10,39 +11,65 @@ const contactLinks = [
   { label: 'Instagram', value: '@designedbyklein', href: 'https://instagram.com/designedbyklein' },
 ]
 
-const services = ['Web Design', 'Branding', 'Criativos & Ads', 'Design Gráfico', 'Outro']
-const budgets = ['Até R$1k', 'R$1k — R$3k', 'R$3k — R$8k', '+R$8k']
-
 const WEB3FORMS_ACCESS_KEY = 'df931b24-8e50-432d-ba56-20a6a06ced26'
 
 type FormStatus = 'idle' | 'sending' | 'success' | 'error'
 
 export default function Contato() {
+  const { lang } = useLang()
   const [selectedService, setSelectedService] = useState<string | null>(null)
   const [selectedBudget, setSelectedBudget] = useState<string | null>(null)
   const [status, setStatus] = useState<FormStatus>('idle')
   const [errorMsg, setErrorMsg] = useState<string>('')
+
+  const services = lang === 'en'
+    ? ['Web Design', 'Branding', 'Creatives & Ads', 'Graphic Design', 'Other']
+    : ['Web Design', 'Branding', 'Criativos & Ads', 'Design Gráfico', 'Outro']
+  const budgets = lang === 'en'
+    ? ['Up to $500', '$500 — $1.5k', '$1.5k — $4k', '+$4k']
+    : ['Até R$1k', 'R$1k — R$3k', 'R$3k — R$8k', '+R$8k']
+
+  const eyebrow = lang === 'en' ? 'CONTACT' : 'CONTATO'
+  const availableLabel = lang === 'en' ? 'AVAILABLE' : 'DISPONÍVEL'
+  const titleTop = lang === 'en' ? 'Let\'s create' : 'Vamos criar'
+  const titleBottom = lang === 'en' ? 'something together?' : 'algo juntos?'
+  const directChannels = lang === 'en' ? 'DIRECT CHANNELS' : 'CANAIS DIRETOS'
+  const tellMe = lang === 'en' ? 'OR TELL ME ABOUT YOUR PROJECT ↓' : 'OU ME CONTE SOBRE SEU PROJETO ↓'
+  const q1 = lang === 'en' ? 'WHAT SHOULD I CALL YOU?' : 'COMO POSSO TE CHAMAR?'
+  const q2 = lang === 'en' ? 'YOUR BEST EMAIL' : 'SEU MELHOR EMAIL'
+  const q3 = lang === 'en' ? 'WHAT KIND OF PROJECT?' : 'QUE TIPO DE PROJETO?'
+  const q4 = lang === 'en' ? 'ESTIMATED BUDGET' : 'BUDGET ESTIMADO'
+  const q5 = lang === 'en' ? 'TELL ME MORE' : 'ME CONTA MAIS'
+  const namePh = lang === 'en' ? 'Your name' : 'Seu nome'
+  const emailPh = lang === 'en' ? 'you@example.com' : 'voce@exemplo.com'
+  const messagePh = lang === 'en' ? 'About the project, timeline, references...' : 'Sobre o projeto, prazo, referências...'
+  const sentLabel = lang === 'en' ? 'MESSAGE SENT · I REPLY WITHIN 24H' : 'MENSAGEM ENVIADA · RESPONDO EM ATÉ 24H'
+  const errorPrefix = lang === 'en' ? 'ERROR · ' : 'ERRO · '
+  const replyInLabel = lang === 'en' ? 'REPLY WITHIN 24H' : 'RESPOSTA EM ATÉ 24H'
+  const sendingLabel = lang === 'en' ? 'Sending...' : 'Enviando...'
+  const sendAnotherLabel = lang === 'en' ? 'Send another ↻' : 'Enviar outra ↻'
+  const sendLabel = lang === 'en' ? 'Send message →' : 'Enviar mensagem →'
+  const noConnectionErr = lang === 'en' ? 'No connection. Try again or email me.' : 'Sem conexão. Tenta de novo ou me chama no e-mail.'
+  const sendFailErr = lang === 'en' ? 'Failed to send. Try again or email me.' : 'Não rolou enviar. Tenta de novo ou me chama no e-mail.'
 
   return (
     <section id="contato" className="relative py-28 md:py-40 border-t border-white/15 overflow-hidden">
       <div className="absolute inset-0 grid-lines opacity-40 pointer-events-none" />
 
       <div className="relative mx-auto max-w-[1600px] px-6 md:px-20">
-        {/* Section header */}
         <div className="flex items-center justify-between mb-10 font-label text-white-dim">
           <div className="flex items-center gap-3">
             <span className="w-8 h-px bg-lime" />
             <span className="text-lime">[ 06 ]</span>
-            <span>CONTATO</span>
+            <span>{eyebrow}</span>
           </div>
           <div className="hidden md:flex items-center gap-2">
             <span className="w-1.5 h-1.5 bg-lime rounded-full blink" />
-            <span>DISPONÍVEL</span>
+            <span>{availableLabel}</span>
           </div>
         </div>
 
         <div className="grid md:grid-cols-12 gap-10 md:gap-16 items-stretch">
-          {/* Left — Headline + Links */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -50,7 +77,6 @@ export default function Contato() {
             transition={{ duration: 0.9, ease }}
             className="md:col-span-5 flex flex-col"
           >
-            {/* Headline (now inside left col) */}
             <h1
               className="font-humane uppercase text-pink leading-[0.82] mb-6 md:mb-8 text-center md:text-left"
               style={{
@@ -65,7 +91,7 @@ export default function Contato() {
                 transition={{ duration: 1, ease, delay: 0.15 }}
                 className="block"
               >
-                Vamos criar
+                {titleTop}
               </motion.div>
               <motion.div
                 initial={{ opacity: 0, y: 40 }}
@@ -74,11 +100,11 @@ export default function Contato() {
                 transition={{ duration: 1, ease, delay: 0.35 }}
                 className="block text-white -mt-[0.18em]"
               >
-                algo juntos?
+                {titleBottom}
               </motion.div>
             </h1>
 
-            <p className="font-label text-white-mute mb-6">CANAIS DIRETOS</p>
+            <p className="font-label text-white-mute mb-6">{directChannels}</p>
             <div className="border-t border-white/15">
               {contactLinks.map((link, i) => (
                 <a
@@ -106,7 +132,6 @@ export default function Contato() {
 
           </motion.div>
 
-          {/* Right — Form */}
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -114,7 +139,7 @@ export default function Contato() {
             transition={{ duration: 0.9, ease, delay: 0.15 }}
             className="md:col-span-7 flex flex-col"
           >
-            <p className="font-label text-white-mute mb-6">OU ME CONTE SOBRE SEU PROJETO ↓</p>
+            <p className="font-label text-white-mute mb-6">{tellMe}</p>
 
             <form
               className="flex-1 flex flex-col border border-white/15 bg-neutral/30 p-6 md:p-10 space-y-8"
@@ -157,18 +182,17 @@ export default function Contato() {
                     setSelectedBudget(null)
                   } else {
                     setStatus('error')
-                    setErrorMsg(data.message || 'Não rolou enviar. Tenta de novo ou me chama no e-mail.')
+                    setErrorMsg(data.message || sendFailErr)
                   }
                 } catch (err) {
                   setStatus('error')
-                  setErrorMsg('Sem conexão. Tenta de novo ou me chama no e-mail.')
+                  setErrorMsg(noConnectionErr)
                 }
               }}
             >
-              {/* Name */}
               <div>
                 <label htmlFor="contact-name" className="font-label text-white-mute mb-3 flex items-center gap-2">
-                  <span className="text-lime">01</span> COMO POSSO TE CHAMAR?
+                  <span className="text-lime">01</span> {q1}
                 </label>
                 <input
                   id="contact-name"
@@ -176,15 +200,14 @@ export default function Contato() {
                   type="text"
                   required
                   autoComplete="name"
-                  placeholder="Seu nome"
+                  placeholder={namePh}
                   className="w-full bg-transparent border-b border-white/20 pb-3 font-display text-2xl md:text-3xl text-white placeholder:text-white-mute/40 focus:border-lime focus-visible:outline-none transition-colors"
                 />
               </div>
 
-              {/* Email */}
               <div>
                 <label htmlFor="contact-email" className="font-label text-white-mute mb-3 flex items-center gap-2">
-                  <span className="text-lime">02</span> SEU MELHOR EMAIL
+                  <span className="text-lime">02</span> {q2}
                 </label>
                 <input
                   id="contact-email"
@@ -192,15 +215,14 @@ export default function Contato() {
                   type="email"
                   required
                   autoComplete="email"
-                  placeholder="voce@exemplo.com"
+                  placeholder={emailPh}
                   className="w-full bg-transparent border-b border-white/20 pb-3 font-display text-2xl md:text-3xl text-white placeholder:text-white-mute/40 focus:border-lime focus-visible:outline-none transition-colors"
                 />
               </div>
 
-              {/* Service */}
               <div role="group" aria-labelledby="contact-service-label">
                 <div id="contact-service-label" className="font-label text-white-mute mb-3 block">
-                  <span className="text-lime">03</span> QUE TIPO DE PROJETO?
+                  <span className="text-lime">03</span> {q3}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {services.map((s) => (
@@ -221,10 +243,9 @@ export default function Contato() {
                 </div>
               </div>
 
-              {/* Budget */}
               <div role="group" aria-labelledby="contact-budget-label">
                 <div id="contact-budget-label" className="font-label text-white-mute mb-3 block">
-                  <span className="text-lime">04</span> BUDGET ESTIMADO
+                  <span className="text-lime">04</span> {q4}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {budgets.map((b) => (
@@ -245,45 +266,42 @@ export default function Contato() {
                 </div>
               </div>
 
-              {/* Message */}
               <div>
                 <label htmlFor="contact-message" className="font-label text-white-mute mb-3 flex items-center gap-2">
-                  <span className="text-lime">05</span> ME CONTA MAIS
+                  <span className="text-lime">05</span> {q5}
                 </label>
                 <textarea
                   id="contact-message"
                   name="message"
                   required
                   rows={4}
-                  placeholder="Sobre o projeto, prazo, referências..."
+                  placeholder={messagePh}
                   className="w-full bg-transparent border-b border-white/20 pb-3 font-body text-base md:text-lg text-white placeholder:text-white-mute/40 focus:border-lime focus-visible:outline-none transition-colors resize-none"
                 />
               </div>
 
-              {/* Status feedback */}
               {status === 'success' && (
                 <div className="border border-lime bg-lime/10 px-4 py-3 font-label text-lime flex items-center gap-2">
                   <span>✓</span>
-                  MENSAGEM ENVIADA · RESPONDO EM ATÉ 24H
+                  {sentLabel}
                 </div>
               )}
               {status === 'error' && (
                 <div className="border border-pink bg-pink/10 px-4 py-3 font-label text-pink">
-                  ERRO · {errorMsg}
+                  {errorPrefix}{errorMsg}
                 </div>
               )}
 
-              {/* Submit */}
               <div className="pt-4 mt-auto flex items-center justify-between">
                 <p className="font-label text-white-mute hidden md:block">
-                  RESPOSTA EM ATÉ 24H
+                  {replyInLabel}
                 </p>
                 <button
                   type="submit"
                   disabled={status === 'sending'}
                   className="btn-lime disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {status === 'sending' ? 'Enviando...' : status === 'success' ? 'Enviar outra ↻' : 'Enviar mensagem →'}
+                  {status === 'sending' ? sendingLabel : status === 'success' ? sendAnotherLabel : sendLabel}
                 </button>
               </div>
             </form>

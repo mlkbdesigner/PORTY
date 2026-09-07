@@ -3,19 +3,28 @@ import { Link, useParams } from 'react-router-dom'
 import { motion } from 'motion/react'
 import Nav from '../components/Nav'
 import Footer from '../components/Footer'
-import { getProjectBySlug, projects, accentBgColor, isDarkAccent } from '../data/projects'
+import {
+  getLocalizedProjects,
+  getLocalizedProjectBySlug,
+  accentBgColor,
+  isDarkAccent,
+} from '../data/projects'
 import CatMatchCaseStudy from './projects/CatMatchCaseStudy'
+import { useLang } from '../contexts/lang'
+import { strings } from '../i18n/strings'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
 function PreviewFrame({
   src,
   label,
+  fullscreenLabel,
   title,
   className = '',
 }: {
   src: string
   label: string
+  fullscreenLabel: string
   title: string
   className?: string
 }) {
@@ -35,7 +44,7 @@ function PreviewFrame({
           rel="noopener noreferrer"
           className="font-label text-white-dim hover:text-lime transition-colors"
         >
-          TELA CHEIA ↗
+          {fullscreenLabel}
         </a>
       </div>
       <div
@@ -62,9 +71,16 @@ function PreviewFrame({
 function FullPreviewSection({
   preview,
   title,
+  labels,
 }: {
   preview: { desktop?: string; mobile?: string }
   title: string
+  labels: {
+    result: string
+    resultTitle: string
+    resultSubtitle: string
+    fullscreen: string
+  }
 }) {
   const { desktop, mobile } = preview
   if (!desktop && !mobile) return null
@@ -75,15 +91,15 @@ function FullPreviewSection({
     <section className="relative py-20 md:py-28 border-t border-white/10 bg-ink">
       <div className="mx-auto max-w-[1600px] px-6 md:px-20">
         <div className="mb-10 md:mb-14">
-          <p className="font-label text-lime mb-3">O RESULTADO</p>
+          <p className="font-label text-lime mb-3">{labels.result}</p>
           <h3
             className="font-display text-white leading-[0.9]"
             style={{ fontSize: 'clamp(2rem, 5vw, 4rem)' }}
           >
-            A landing, na íntegra.
+            {labels.resultTitle}
           </h3>
           <p className="mt-4 text-white-dim text-base md:text-lg max-w-xl">
-            Role dentro dos quadros pra ver a página como o usuário veria. Se quiser o raciocínio por trás de cada seção, ele vem logo abaixo.
+            {labels.resultSubtitle}
           </p>
         </div>
 
@@ -96,6 +112,7 @@ function FullPreviewSection({
             <PreviewFrame
               src={desktop}
               label="DESKTOP"
+              fullscreenLabel={labels.fullscreen}
               title={title}
               className={hasBoth ? 'md:col-span-9' : ''}
             />
@@ -104,6 +121,7 @@ function FullPreviewSection({
             <PreviewFrame
               src={mobile}
               label="MOBILE"
+              fullscreenLabel={labels.fullscreen}
               title={title}
               className={hasBoth ? 'md:col-span-3 max-w-[380px] mx-auto md:mx-0' : 'max-w-[380px] mx-auto'}
             />
@@ -116,7 +134,9 @@ function FullPreviewSection({
 
 export default function ProjectDetail() {
   const { slug } = useParams<{ slug: string }>()
-  const project = slug ? getProjectBySlug(slug) : undefined
+  const { lang, t, localizePath } = useLang()
+  const project = slug ? getLocalizedProjectBySlug(slug, lang) : undefined
+  const projects = getLocalizedProjects(lang)
 
   if (!project) {
     return (
@@ -126,13 +146,13 @@ export default function ProjectDetail() {
           <div className="text-center">
             <p className="font-label text-white-mute mb-4">404</p>
             <h1 className="font-display text-5xl md:text-7xl text-white mb-6">
-              Projeto não encontrado
+              {t(strings.common.notFound)}
             </h1>
             <Link
-              to="/"
+              to={localizePath('/')}
               className="font-label inline-flex items-center gap-2 px-5 py-3 border border-lime text-lime hover:bg-lime hover:text-ink transition-all"
             >
-              ← VOLTAR PARA O INÍCIO
+              {t(strings.common.backHome)}
             </Link>
           </div>
         </main>
@@ -153,25 +173,23 @@ export default function ProjectDetail() {
     <div className="relative min-h-screen bg-ink text-cream grain">
       <Nav />
       <main className="pt-24">
-        {/* Breadcrumb / nav */}
         <div className="mx-auto max-w-[1600px] px-6 md:px-20 py-6 md:py-10 flex flex-wrap items-center justify-between gap-3">
           <Link
-            to="/#portfolio"
+            to={localizePath('/#portfolio')}
             className="font-label text-[0.7rem] md:text-xs text-white-dim hover:text-lime transition-colors inline-flex items-center gap-2"
           >
-            ← VOLTAR
-            <span className="hidden sm:inline">AO PORTFÓLIO</span>
+            {t(strings.common.back)}
+            <span className="hidden sm:inline">{t(strings.common.backToPortfolio)}</span>
           </Link>
           <Link
-            to={`/projeto/${next.slug}`}
+            to={localizePath(`/projeto/${next.slug}`)}
             className="font-label text-[0.7rem] md:text-xs text-white-dim hover:text-lime transition-colors inline-flex items-center gap-2"
           >
-            <span className="hidden sm:inline">IR AO</span>
-            PRÓXIMO PROJETO →
+            <span className="hidden sm:inline">{t(strings.common.goTo)}</span>
+            {t(strings.common.nextProjectArrow)}
           </Link>
         </div>
 
-        {/* Hero block */}
         <section
           className="relative border-y border-white/10"
           style={{ backgroundColor: bgColor }}
@@ -191,7 +209,7 @@ export default function ProjectDetail() {
               className={`flex items-center gap-3 mb-10 font-label ${subColor}`}
             >
               <span className={`w-8 h-px ${dark ? 'bg-white' : 'bg-ink'}`} />
-              <span className={textColor}>PROJETO · 0{project.id} / 0{projects.length}</span>
+              <span className={textColor}>{t(strings.project.projectLabel)} · 0{project.id} / 0{projects.length}</span>
               <span>/</span>
               <span>{project.year}</span>
               <span>/</span>
@@ -215,7 +233,7 @@ export default function ProjectDetail() {
               className="mt-12 grid md:grid-cols-12 gap-8 md:gap-10"
             >
               <div className="md:col-span-6">
-                <p className={`font-label mb-3 ${subColor}`}>SOBRE O PROJETO</p>
+                <p className={`font-label mb-3 ${subColor}`}>{t(strings.project.aboutProject)}</p>
                 <div className={`text-base md:text-lg leading-relaxed ${textColor} space-y-4`}>
                   {project.longDescription.split('\n\n').map((paragraph, i) => (
                     <p key={i}>{paragraph}</p>
@@ -224,10 +242,10 @@ export default function ProjectDetail() {
               </div>
 
               <div className="md:col-span-3">
-                <p className={`font-label mb-3 ${subColor}`}>FUNÇÃO</p>
+                <p className={`font-label mb-3 ${subColor}`}>{t(strings.project.role)}</p>
                 <p className={`${textColor} mb-6`}>{project.role}</p>
 
-                <p className={`font-label mb-3 ${subColor}`}>ENTREGÁVEIS</p>
+                <p className={`font-label mb-3 ${subColor}`}>{t(strings.project.deliverables)}</p>
                 <ul className={`${textColor} space-y-1`}>
                   {project.deliverables.map((d) => (
                     <li key={d}>→ {d}</li>
@@ -236,14 +254,14 @@ export default function ProjectDetail() {
               </div>
 
               <div className="md:col-span-3">
-                <p className={`font-label mb-3 ${subColor}`}>TAGS</p>
+                <p className={`font-label mb-3 ${subColor}`}>{t(strings.project.tags)}</p>
                 <div className="flex flex-wrap gap-2 mb-6">
-                  {project.tags.map((t) => (
+                  {project.tags.map((tag) => (
                     <span
-                      key={t}
+                      key={tag}
                       className={`px-3 py-1.5 border ${borderColor} font-label ${textColor}`}
                     >
-                      {t}
+                      {tag}
                     </span>
                   ))}
                 </div>
@@ -256,7 +274,7 @@ export default function ProjectDetail() {
                       rel="noopener noreferrer"
                       className={`group inline-flex items-center justify-between gap-3 px-5 py-3 border-2 ${dark ? 'border-white text-white hover:bg-white hover:text-ink' : 'border-ink text-ink hover:bg-ink hover:text-white'} transition-all duration-300`}
                     >
-                      <span className="font-label">VER PROJETO LIVE</span>
+                      <span className="font-label">{t(strings.common.seeProjectLive)}</span>
                       <span className="group-hover:rotate-[-45deg] transition-transform duration-300">→</span>
                     </a>
                   </div>
@@ -266,13 +284,21 @@ export default function ProjectDetail() {
           </div>
         </section>
 
-        {/* Custom case study — CatMatch */}
         {project.slug === 'catmatch' ? (
           <CatMatchCaseStudy coverUrl={project.cover} />
         ) : project.caseStudy && project.caseStudy.length > 0 ? (
           <>
             {project.fullPreview && (project.fullPreview.desktop || project.fullPreview.mobile) && (
-              <FullPreviewSection preview={project.fullPreview} title={project.title} />
+              <FullPreviewSection
+                preview={project.fullPreview}
+                title={project.title}
+                labels={{
+                  result: t(strings.project.result),
+                  resultTitle: t(strings.project.resultTitle),
+                  resultSubtitle: t(strings.project.resultSubtitle),
+                  fullscreen: t(strings.common.fullscreen),
+                }}
+              />
             )}
             <section
               className="relative py-16 md:py-28"
@@ -280,57 +306,57 @@ export default function ProjectDetail() {
             >
               <div className="mx-auto max-w-[1600px] px-6 md:px-20 flex flex-col gap-20 md:gap-32">
                 <div className="mb-4 md:mb-8">
-                  <p className="font-label text-lime mb-3">CASE STUDY · SEÇÃO POR SEÇÃO</p>
+                  <p className="font-label text-lime mb-3">{t(strings.project.caseStudyLabel)}</p>
                   <h3
                     className="font-display text-white leading-[0.9]"
                     style={{ fontSize: 'clamp(2rem, 5vw, 4rem)' }}
                   >
-                    O raciocínio por trás.
+                    {t(strings.project.caseStudyTitle)}
                   </h3>
                   <p className="mt-4 text-white-dim text-base md:text-lg max-w-xl">
-                    Cada seção da landing resolve uma etapa da persuasão. Abaixo, o que foi pensado em cada uma.
+                    {t(strings.project.caseStudySubtitle)}
                   </p>
                 </div>
-              {project.caseStudy.map((section, i) => {
-                const imageRight = i % 2 === 1
-                return (
-                  <motion.div
-                    key={section.image}
-                    initial={{ opacity: 0, y: 40 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.9, ease }}
-                    className="grid md:grid-cols-12 gap-8 md:gap-16 items-center"
-                  >
-                    <div
-                      className={`md:col-span-7 ${imageRight ? 'md:order-2' : 'md:order-1'}`}
+                {project.caseStudy.map((section, i) => {
+                  const imageRight = i % 2 === 1
+                  return (
+                    <motion.div
+                      key={section.image}
+                      initial={{ opacity: 0, y: 40 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.9, ease }}
+                      className="grid md:grid-cols-12 gap-8 md:gap-16 items-center"
                     >
-                      <img
-                        src={section.image}
-                        alt={`${project.title} — ${section.title}`}
-                        className="w-full h-auto block border border-white/10"
-                        loading={i === 0 ? 'eager' : 'lazy'}
-                      />
-                    </div>
-                    <div
-                      className={`md:col-span-5 ${imageRight ? 'md:order-1' : 'md:order-2'}`}
-                    >
-                      <p className="font-label text-white-mute mb-4">
-                        SEÇÃO · 0{i + 1} / 0{project.caseStudy!.length}
-                      </p>
-                      <h3
-                        className="font-display text-white leading-[0.95] mb-6"
-                        style={{ fontSize: 'clamp(1.75rem, 3vw, 2.75rem)' }}
+                      <div
+                        className={`md:col-span-7 ${imageRight ? 'md:order-2' : 'md:order-1'}`}
                       >
-                        {section.title}
-                      </h3>
-                      <p className="text-white-dim text-base md:text-lg leading-relaxed">
-                        {section.description}
-                      </p>
-                    </div>
-                  </motion.div>
-                )
-              })}
+                        <img
+                          src={section.image}
+                          alt={`${project.title} — ${section.title}`}
+                          className="w-full h-auto block border border-white/10"
+                          loading={i === 0 ? 'eager' : 'lazy'}
+                        />
+                      </div>
+                      <div
+                        className={`md:col-span-5 ${imageRight ? 'md:order-1' : 'md:order-2'}`}
+                      >
+                        <p className="font-label text-white-mute mb-4">
+                          {t(strings.project.section)} · 0{i + 1} / 0{project.caseStudy!.length}
+                        </p>
+                        <h3
+                          className="font-display text-white leading-[0.95] mb-6"
+                          style={{ fontSize: 'clamp(1.75rem, 3vw, 2.75rem)' }}
+                        >
+                          {section.title}
+                        </h3>
+                        <p className="text-white-dim text-base md:text-lg leading-relaxed">
+                          {section.description}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )
+                })}
               </div>
 
               {project.liveUrl && (
@@ -341,7 +367,7 @@ export default function ProjectDetail() {
                     rel="noopener noreferrer"
                     className="group inline-flex items-center gap-3 px-6 py-4 border-2 border-lime text-lime hover:bg-lime hover:text-ink transition-all duration-300"
                   >
-                    <span className="font-label">VER PROJETO LIVE</span>
+                    <span className="font-label">{t(strings.common.seeProjectLive)}</span>
                     <span className="group-hover:translate-x-1 transition-transform">↗</span>
                   </a>
                 </div>
@@ -377,7 +403,7 @@ export default function ProjectDetail() {
                   rel="noopener noreferrer"
                   className="group inline-flex items-center gap-3 px-6 py-4 border-2 border-lime text-lime hover:bg-lime hover:text-ink transition-all duration-300"
                 >
-                  <span className="font-label">VER PROJETO LIVE</span>
+                  <span className="font-label">{t(strings.common.seeProjectLive)}</span>
                   <span className="group-hover:translate-x-1 transition-transform">↗</span>
                 </a>
               </div>
@@ -413,16 +439,16 @@ export default function ProjectDetail() {
               <div className="mx-auto max-w-[1600px] px-6 md:px-20">
                 <div className="grid md:grid-cols-12 gap-10 md:gap-16 items-center">
                   <div className="md:col-span-7">
-                    <p className="font-label text-lime mb-6">GALERIA · EM CURADORIA</p>
+                    <p className="font-label text-lime mb-6">{t(strings.project.inCuration)}</p>
                     <h3
                       className="font-display text-white leading-[0.85] mb-8"
                       style={{ fontSize: 'clamp(2.5rem, 6vw, 5.5rem)' }}
                     >
-                      Uma galeria nova,
-                      <span className="italic text-lime"> à altura</span> do trabalho.
+                      {t(strings.project.curationTitle1)}
+                      <span className="italic text-lime"> {t(strings.project.curationTitle2Highlight)}</span> {t(strings.project.curationTitle3)}
                     </h3>
                     <p className="text-white-dim text-lg md:text-xl leading-relaxed max-w-2xl">
-                      Estou selecionando os melhores criativos dos últimos anos pra montar um case completo aqui. Enquanto isso, o feed do Instagram tem a versão sem cortes.
+                      {t(strings.project.curationText)}
                     </p>
                     <div className="mt-10 flex flex-wrap items-center gap-4">
                       <a
@@ -431,10 +457,10 @@ export default function ProjectDetail() {
                         rel="noopener noreferrer"
                         className="btn-lime"
                       >
-                        Ver no Instagram ↗
+                        {t(strings.common.seeOnInstagram)}
                       </a>
-                      <Link to="/#portfolio" className="btn-ghost">
-                        Outros projetos
+                      <Link to={localizePath('/#portfolio')} className="btn-ghost">
+                        {t(strings.common.otherProjects)}
                       </Link>
                     </div>
                   </div>
@@ -446,15 +472,15 @@ export default function ProjectDetail() {
                           className="font-humane text-lime leading-[0.85]"
                           style={{ fontSize: 'clamp(4rem, 10vw, 8rem)' }}
                         >
-                          EM
+                          {t(strings.project.comingSoon1)}
                         </p>
                         <p
                           className="font-humane text-pink leading-[0.85] italic -mt-4"
                           style={{ fontSize: 'clamp(4rem, 10vw, 8rem)' }}
                         >
-                          breve
+                          {t(strings.project.comingSoon2)}
                         </p>
-                        <p className="mt-6 font-label text-white-mute">CURADORIA · 2026</p>
+                        <p className="mt-6 font-label text-white-mute">{t(strings.project.curationYear)}</p>
                       </div>
                     </div>
                   </div>
@@ -464,10 +490,9 @@ export default function ProjectDetail() {
           </>
         )}
 
-        {/* Next project */}
         <section className="relative border-t border-white/15">
           <Link
-            to={`/projeto/${next.slug}`}
+            to={localizePath(`/projeto/${next.slug}`)}
             className="block group relative py-24 md:py-40 overflow-hidden transition-colors duration-500"
             style={{ backgroundColor: '#0A0A0A' }}
           >
@@ -477,7 +502,7 @@ export default function ProjectDetail() {
             />
             <div className="relative mx-auto max-w-[1600px] px-6 md:px-20 text-center">
               <p className="font-label text-white-mute group-hover:text-ink/60 transition-colors mb-6">
-                PRÓXIMO PROJETO →
+                {t(strings.common.nextProjectArrow)}
               </p>
               <h3
                 className="font-display italic text-white group-hover:text-ink transition-colors leading-[0.85]"

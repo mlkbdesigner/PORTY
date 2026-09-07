@@ -1,13 +1,14 @@
 import { motion } from 'motion/react'
-import type { CriativoCampaign, CriativoRow } from '../../data/criativos'
+import type { LocalizedCriativoCampaign, LocalizedCriativoRow } from '../../data/criativos'
 import {
   Carousel,
   Slider,
   SliderContainer,
-  SliderSnapDisplay,
   SliderPrevButton,
   SliderNextButton,
+  SliderSnapDisplay,
 } from '../../components/ui/carousel'
+import { useLang } from '../../contexts/lang'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
@@ -17,19 +18,20 @@ const slideWidthByFormat = {
 } as const
 
 interface RowCarouselProps {
-  row: CriativoRow
-  campaign: CriativoCampaign
-  /** Slides extras inseridos no início (ex.: master no primeiro carrossel). */
+  row: LocalizedCriativoRow
+  campaign: LocalizedCriativoCampaign
   leading?: Array<{ src: string; alt: string }>
+  piecesWord: (n: number) => string
+  dragHint: string
 }
 
-function RowCarousel({ row, campaign, leading = [] }: RowCarouselProps) {
+function RowCarousel({ row, campaign, leading = [], piecesWord, dragHint }: RowCarouselProps) {
   const slideWidth = slideWidthByFormat[row.format]
   const slides = [
     ...leading,
     ...row.pieces.map((src, i) => ({
       src,
-      alt: `${campaign.client} — ${campaign.title} · ${row.label ?? 'peça'} ${i + 1}`,
+      alt: `${campaign.client} — ${campaign.title} · ${row.label ?? 'piece'} ${i + 1}`,
     })),
   ]
 
@@ -41,7 +43,7 @@ function RowCarousel({ row, campaign, leading = [] }: RowCarouselProps) {
         <div className="flex items-center gap-3 mb-5 font-label text-white-mute">
           <span className="w-6 h-px bg-lime" />
           <span className="text-lime">{row.label.toUpperCase()}</span>
-          <span className="text-white-mute">· {row.pieces.length} {row.pieces.length === 1 ? 'peça' : 'peças'}</span>
+          <span className="text-white-mute">· {row.pieces.length} {piecesWord(row.pieces.length)}</span>
         </div>
       )}
 
@@ -65,7 +67,7 @@ function RowCarousel({ row, campaign, leading = [] }: RowCarouselProps) {
             <SliderPrevButton className="font-label w-12 h-12 border border-white/20 text-white-dim hover:border-lime hover:text-lime transition-all disabled:opacity-30 disabled:cursor-not-allowed" />
             <SliderNextButton className="font-label w-12 h-12 border border-white/20 text-white-dim hover:border-lime hover:text-lime transition-all disabled:opacity-30 disabled:cursor-not-allowed" />
             <span className="font-label text-white-mute ml-3 hidden sm:inline">
-              ARRASTE OU USE AS SETAS
+              {dragHint}
             </span>
           </div>
           <SliderSnapDisplay className="font-label text-sm border border-white/20 text-white px-4 py-3 min-w-[5rem] text-center" />
@@ -75,7 +77,15 @@ function RowCarousel({ row, campaign, leading = [] }: RowCarouselProps) {
   )
 }
 
-function Campaign({ c, idx }: { c: CriativoCampaign; idx: number }) {
+interface CampaignProps {
+  c: LocalizedCriativoCampaign
+  idx: number
+  clientLabel: string
+  piecesWord: (n: number) => string
+  dragHint: string
+}
+
+function Campaign({ c, idx, clientLabel, piecesWord, dragHint }: CampaignProps) {
   return (
     <motion.article
       initial={{ opacity: 0, y: 40 }}
@@ -86,7 +96,7 @@ function Campaign({ c, idx }: { c: CriativoCampaign; idx: number }) {
       <div className="mb-10 md:mb-14">
         <div className="flex items-center gap-3 mb-5 font-label text-white-mute">
           <span className="text-lime">/ 0{idx + 1}</span>
-          <span>CLIENTE</span>
+          <span>{clientLabel}</span>
           <span className="w-6 h-px bg-white/20" />
           <span>{c.year}</span>
         </div>
@@ -119,6 +129,8 @@ function Campaign({ c, idx }: { c: CriativoCampaign; idx: number }) {
             key={`${c.id}-${rowIdx}`}
             row={row}
             campaign={c}
+            piecesWord={piecesWord}
+            dragHint={dragHint}
             leading={
               rowIdx === 0 && c.master
                 ? [{ src: c.master, alt: `${c.client} — ${c.title} · master` }]
@@ -132,16 +144,31 @@ function Campaign({ c, idx }: { c: CriativoCampaign; idx: number }) {
 }
 
 interface Props {
-  campaigns: CriativoCampaign[]
+  campaigns: LocalizedCriativoCampaign[]
 }
 
 export default function CriativosGallery({ campaigns }: Props) {
+  const { lang } = useLang()
   if (campaigns.length === 0) return null
+
+  const clientLabel = lang === 'en' ? 'CLIENT' : 'CLIENTE'
+  const piecesWord = (n: number) => {
+    if (lang === 'en') return n === 1 ? 'piece' : 'pieces'
+    return n === 1 ? 'peça' : 'peças'
+  }
+  const dragHint = lang === 'en' ? 'DRAG OR USE THE ARROWS' : 'ARRASTE OU USE AS SETAS'
 
   return (
     <div className="space-y-24 md:space-y-32">
       {campaigns.map((c, idx) => (
-        <Campaign key={c.id} c={c} idx={idx} />
+        <Campaign
+          key={c.id}
+          c={c}
+          idx={idx}
+          clientLabel={clientLabel}
+          piecesWord={piecesWord}
+          dragHint={dragHint}
+        />
       ))}
     </div>
   )

@@ -1,8 +1,11 @@
 import { motion } from 'motion/react'
+import { useLang } from '../contexts/lang'
+import { strings } from '../i18n/strings'
 
 const ease = [0.16, 1, 0.3, 1] as const
 
 export default function Hero() {
+  const { t } = useLang()
   return (
     <section
       id="top"
@@ -96,28 +99,28 @@ export default function Hero() {
           {/* Left — aligned with "M" of Malu Klein */}
           <div className="space-y-5 md:space-y-6 text-left">
             <div>
-              <div className="text-white/40 mb-1">Portfólio 2026, Recife</div>
+              <div className="text-white/40 mb-1">{t(strings.hero.portfolioLabel)}</div>
               <div className="text-white">
-                Designed by <span className="text-lime">Malu Klein</span>
+                {t(strings.hero.designedBy)} <span className="text-lime">Malu Klein</span>
               </div>
             </div>
             <div className="pt-1">
-              <div className="text-white/40 mb-1">Minhas áreas</div>
-              <div className="text-white">Web Design</div>
-              <div className="text-white">Branding</div>
-              <div className="text-white">Criativos &amp; Ads</div>
-              <div className="text-white">Design Gráfico</div>
+              <div className="text-white/40 mb-1">{t(strings.hero.myAreas)}</div>
+              <div className="text-white">{t(strings.hero.webDesign)}</div>
+              <div className="text-white">{t(strings.hero.branding)}</div>
+              <div className="text-white">{t(strings.hero.creativesAds)}</div>
+              <div className="text-white">{t(strings.hero.graphicDesign)}</div>
             </div>
           </div>
 
           {/* Right — aligned with "N" of Malu Klein */}
           <div className="text-right space-y-5 md:space-y-6">
             <div>
-              <div className="text-white">Q2/2026 · disponível</div>
-              <div className="text-white/40 mt-1">Novos projetos</div>
+              <div className="text-white">{t(strings.hero.availability)}</div>
+              <div className="text-white/40 mt-1">{t(strings.hero.newProjects)}</div>
             </div>
             <div className="pt-1">
-              <div className="text-white/40 mb-1">Clientes recentes</div>
+              <div className="text-white/40 mb-1">{t(strings.hero.recentClients)}</div>
               <div className="text-white">Integralmedica</div>
               <div className="text-white">Francis</div>
               <div className="text-white">Voltys</div>
@@ -145,7 +148,7 @@ export default function Hero() {
             rel="noopener noreferrer"
             className="text-white hover:text-lime transition-colors justify-self-start"
           >
-            Instagram ↗
+            {t(strings.hero.instagram)}
           </a>
 
           {/* Center — empty spacer */}
@@ -157,7 +160,7 @@ export default function Hero() {
             href="#portfolio"
             className="text-white hover:text-lime transition-colors justify-self-end"
           >
-            Ver portfólio ↓
+            {t(strings.hero.viewPortfolio)}
           </a>
         </div>
       </motion.div>
