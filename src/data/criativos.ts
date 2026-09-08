@@ -246,11 +246,11 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
     {
       id: 'oficina-de-inverno',
       client: 'Oficina de Inverno',
-      title: { pt: 'Coleção de Inverno — E-mails', en: 'Winter Collection — Emails' },
+      title: { pt: 'E-mails Editoriais', en: 'Editorial Emails' },
       year: '2026',
       description: {
-        pt: 'Design e direção visual de e-mails da coleção de inverno da Oficina de Inverno — guias de camadas (layering), edições por cor e envios com foco em produto. Layout editorial pensado pra realçar tecidos, texturas e paleta da coleção; copy provida pelo cliente.',
-        en: 'Design and art direction of winter collection emails for Oficina de Inverno — layering guides, color edits, and product-focused sends. Editorial layout crafted to highlight fabrics, textures, and the collection\'s palette; copy provided by the client.',
+        pt: 'Design e direção visual de e-mails pra Oficina de Inverno — guias de camadas (layering), edições por cor e envios com foco em produto. Layout editorial pensado pra realçar tecidos, texturas e paleta da marca.',
+        en: 'Design and art direction of emails for Oficina de Inverno — layering guides, color edits, and product-focused sends. Editorial layout crafted to highlight fabrics, textures, and the brand\'s palette.',
       },
       rows: [
         {
