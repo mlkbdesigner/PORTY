@@ -244,6 +244,27 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
   ],
   'email-marketing': [
     {
+      id: 'francis-emails-sortidos',
+      client: 'Francis',
+      title: { pt: 'E-mails Sortidos', en: 'Assorted Emails' },
+      year: '2026',
+      description: {
+        pt: 'Design de e-mails avulsos pra Francis — peças independentes com direção visual alinhada à marca, cada uma pensada pra um disparo pontual.',
+        en: 'Standalone email designs for Francis — independent pieces with visual direction aligned to the brand, each crafted for a one-off send.',
+      },
+      rows: [
+        {
+          format: 'portrait',
+          pieces: [
+            '/criativos/email-marketing/francis/01.png',
+            '/criativos/email-marketing/francis/02.png',
+            '/criativos/email-marketing/francis/03.png',
+            '/criativos/email-marketing/francis/04.png',
+          ],
+        },
+      ],
+    },
+    {
       id: 'oficina-de-inverno',
       client: 'Oficina de Inverno',
       title: { pt: 'E-mails Editoriais', en: 'Editorial Emails' },
