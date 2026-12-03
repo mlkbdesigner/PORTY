@@ -104,6 +104,24 @@ export const categoryMeta: Record<CriativoCategory, CategoryMeta> = {
 export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> = {
   anuncios: [
     {
+      id: 'mari-maria-black-friday',
+      client: 'Mari Maria Makeup',
+      title: { pt: 'Black Friday', en: 'Black Friday' },
+      year: '2026',
+      description: {
+        pt: 'Criativos de Black Friday pra Mari Maria Makeup: 6 peças com o "até 70% OFF" como protagonista, alternando entre tipografia gigante, produto em destaque e oferta com preço. Laranja da marca no comando, fundo neutro e as faixas com o logo amarrando a campanha.',
+        en: 'Black Friday creatives for Mari Maria Makeup: 6 pieces with "up to 70% OFF" front and center, alternating between oversized type, hero product shots, and price-led offers. The brand\'s orange leads, on a neutral ground, with logo bands tying the campaign together.',
+      },
+      rows: [
+        {
+          format: 'square',
+          pieces: Array.from({ length: 6 }, (_, i) =>
+            `/criativos/ads/mari-maria-black-friday/feed-${String(i + 1).padStart(2, '0')}.png`,
+          ),
+        },
+      ],
+    },
+    {
       id: 'francis-relancamento-classicos',
       client: 'Francis',
       title: { pt: 'Re-lançamento dos Clássicos', en: 'Classics Relaunch' },
@@ -243,6 +261,26 @@ export const campaignsByCategory: Record<CriativoCategory, CriativoCampaign[]> =
     },
   ],
   'email-marketing': [
+    {
+      id: 'rezzet-waitlist',
+      client: 'Rezzet',
+      title: { pt: 'Régua de Waitlist', en: 'Waitlist Flow' },
+      year: '2026',
+      description: {
+        pt: 'Design de 3 disparos pra waitlist da Rezzet, marca canadense de comida natural pra cachorro, antes da loja abrir: boas-vindas, nutrição com o programa de indicação e o aviso de pré-lançamento com a data. Identidade com verde-limão, tipografia manuscrita e recortes de foto pra deixar o e-mail com cara de marca, não de newsletter.',
+        en: 'Design of 3 sends for the waitlist of Rezzet, a Canadian real-food brand for dogs, ahead of the store launch: welcome, nurture with the referral program, and the pre-launch notice with the date. Lime green, handwritten type, and photo cutouts to make the emails feel like the brand, not a newsletter.',
+      },
+      rows: [
+        {
+          format: 'portrait',
+          pieces: [
+            '/criativos/email-marketing/rezzet/01-boas-vindas.png',
+            '/criativos/email-marketing/rezzet/02-nutricao.png',
+            '/criativos/email-marketing/rezzet/03-pre-lancamento.png',
+          ],
+        },
+      ],
+    },
     {
       id: 'francis-emails-sortidos',
       client: 'Francis',

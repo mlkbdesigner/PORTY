@@ -123,8 +123,7 @@ export default function Hero() {
               <div className="text-white/40 mb-1">{t(strings.hero.recentClients)}</div>
               <div className="text-white">Integralmedica</div>
               <div className="text-white">Francis</div>
-              <div className="text-white">Voltys</div>
-              <div className="text-white">ADA Nutracêuticos</div>
+              <div className="text-white">Mari Maria Makeup</div>
             </div>
           </div>
         </div>
